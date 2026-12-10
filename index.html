@@ -240,7 +240,6 @@
         font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 5px 11px;
         font-variant-numeric: tabular-nums;
       }
-      .pill.points { background: color-mix(in srgb, var(--blue) 13%, var(--surface)); color: var(--blue); }
       .pill.coins { background: color-mix(in srgb, var(--amber) 18%, var(--surface)); color: #9a6200; }
       @media (prefers-color-scheme: dark) { .pill.coins { color: var(--amber); } }
       .coins-note {
@@ -489,7 +488,7 @@
               <p class="intro" style="margin-bottom:0">
                 Preço confiável não cai do céu: alguém foi até a prateleira e conferiu.
                 No CaçaPromo, esse alguém é você — e cada verificação vira missão
-                cumprida, com pontos para o ranking de caçadores e CaçaCoins na conta.
+                cumprida, com CaçaCoins na conta.
               </p>
             </div>
           </div>
@@ -497,33 +496,33 @@
           <div class="missions">
             <div class="mission">
               <h3>Cadastrar um preço</h3>
-              <p>Achou um produto que ainda não está no app? Cadastre o preço dele.</p>
-              <div class="reward"><span class="pill points">250 pontos</span><span class="pill coins">500 CaçaCoins</span></div>
+              <p>Achou um produto que ainda não está no app? Cadastre o preço dele. A missão reúne 5 produtos.</p>
+              <div class="reward"><span class="pill coins">150 CaçaCoins por missão de 5 produtos</span></div>
             </div>
             <div class="mission">
               <h3>Atualizar um preço</h3>
-              <p>O preço mudou na prateleira? Atualize e mantenha a cidade informada.</p>
-              <div class="reward"><span class="pill points">200 pontos</span><span class="pill coins">375 CaçaCoins</span></div>
+              <p>O preço mudou na prateleira? Atualize e mantenha a cidade informada. A missão reúne 5 produtos.</p>
+              <div class="reward"><span class="pill coins">125 CaçaCoins por missão de 5 produtos</span></div>
             </div>
             <div class="mission">
               <h3>Validar um preço</h3>
-              <p>Confirmou que o preço do app continua igual na loja? Valide.</p>
-              <div class="reward"><span class="pill points">150 pontos</span><span class="pill coins">250 CaçaCoins</span></div>
+              <p>Confirmou que o preço do app continua igual na loja? Valide. A missão reúne 5 produtos.</p>
+              <div class="reward"><span class="pill coins">100 CaçaCoins por missão de 5 produtos</span></div>
             </div>
             <div class="mission">
               <h3>Conferir a nota fiscal</h3>
               <p>Sua nota confirma os preços da compra e fortalece a confiança de todos. Vale por item conferido.</p>
-              <div class="reward"><span class="pill points">15 pontos / item</span><span class="pill coins">30 CaçaCoins / item</span></div>
+              <div class="reward"><span class="pill coins">10 CaçaCoins / item</span></div>
             </div>
             <div class="mission">
               <h3>Fechar a lista no caixa</h3>
-              <p>Comprou a lista que montou no app e confirmou com a nota? Missão completa.</p>
-              <div class="reward"><span class="pill points">100 pontos</span><span class="pill coins">200 CaçaCoins</span></div>
+              <p>Comprou a lista que montou no app? Vale 50 CaçaCoins. Confirmou com a nota fiscal? Aí vale 100.</p>
+              <div class="reward"><span class="pill coins">50 CaçaCoins sem nota</span><span class="pill coins">100 CaçaCoins com nota</span></div>
             </div>
             <div class="mission">
               <h3>Contribuir livremente</h3>
               <p>Sem missão aberta, também vale: registre um preço por conta própria, fora de missão.</p>
-              <div class="reward"><span class="pill points">20 pontos</span><span class="pill coins">25 CaçaCoins</span></div>
+              <div class="reward"><span class="pill coins">15 CaçaCoins — produto novo</span><span class="pill coins">10 CaçaCoins — atualizar ou confirmar um preço</span></div>
             </div>
           </div>
 
@@ -535,7 +534,14 @@
               <b>Como funcionam as CaçaCoins:</b> a cada 1.000 CaçaCoins, você tem R$ 1,00
               em recompensas. Elas podem ser trocadas por <b>cupons de desconto</b> nos
               supermercados parceiros e por <b>números da sorte</b> nos sorteios do CaçaPromo.
-              Os pontos, por sua vez, fazem você subir no <b>ranking de caçadores</b> da cidade.
+              A CaçaCoin aparece de dois jeitos no app: o <b>saldo da carteira</b>, que é o que
+              você tem para gastar agora e cai quando você resgata, e o <b>total conquistado</b>,
+              que é tudo que você já gerou na história do app e nunca cai quando você gasta.
+              É o total conquistado que faz você subir de <b>nível de caçador</b> e no
+              <b>ranking da cidade</b>: <b>Novato</b> (a partir de 0), <b>Caçador</b> (a partir
+              de 1.000), <b>Caçador Pro</b> (a partir de 4.000) e <b>Lenda</b> (a partir de
+              10.000 CaçaCoins conquistadas). Gastar suas moedas não derruba o seu nível
+              nem a sua posição no ranking. Limite diário: 500 CaçaCoins por usuário. Não há teto mensal.
             </p>
           </div>
         </div>
