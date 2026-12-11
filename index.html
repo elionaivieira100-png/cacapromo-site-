@@ -227,6 +227,23 @@
       .sim-result .save { color: #3be0ae; font-weight: 700; }
       .sim-result p { margin: 0; flex: 1 1 260px; color: var(--ink-muted); font-size: .92rem; }
       .sim-note { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+      .sim-caption { font-size: .86rem; color: var(--muted); margin: 14px 2px 0; }
+      .sim tr.cat-row td {
+        background: var(--surface-2); text-align: left; font-weight: 700;
+        font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+        padding-top: 12px; padding-bottom: 6px;
+      }
+      .sim tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+      .sim-compare { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+      .sim-compare .cmp {
+        display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline;
+        border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: .9rem;
+      }
+      .sim-compare .cmp b { min-width: 148px; }
+      .sim-compare .cmp .ctotal { font-weight: 800; font-variant-numeric: tabular-nums; }
+      .sim-compare .cmp .csave { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+      .sim-compare .cmp.active { border-color: var(--green); background: color-mix(in srgb, var(--teal) 9%, var(--surface)); }
+      .sim-diff { font-size: .9rem; color: var(--muted); margin: 12px 2px 0; }
 
       /* ---------- Missions ---------- */
       .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
@@ -439,9 +456,10 @@
           <p class="kicker blue">Lista inteligente</p>
           <h2 class="title">Três jeitos de fechar a mesma compra. Você escolhe.</h2>
           <p class="intro">
-            Toque em cada estratégia e veja o que acontece com o total da compra.
-            É assim que o CaçaPromo calcula a sua lista: a inteligência traça as
-            rotas, e a decisão final é sua.
+            Montamos uma lista de compras do mês com 40 itens, nas quantidades que
+            uma família realmente compra. Toque em cada estratégia e veja o que
+            acontece com o total da compra. É assim que o CaçaPromo calcula a sua
+            lista: a inteligência traça as rotas, e a decisão final é sua.
           </p>
 
           <div class="sim">
@@ -457,11 +475,14 @@
               </button>
             </div>
 
-            <table aria-label="Preços de exemplo da lista em três supermercados">
+            <p class="sim-caption">Lista do mês com 40 itens. Cada valor já é o preço unitário de exemplo multiplicado pela quantidade da lista — é o que você pagaria por aquele item, naquela quantidade, em cada mercado.</p>
+
+            <table aria-label="Preços de exemplo da lista do mês com 40 itens em três supermercados">
               <thead>
-                <tr><th scope="col">Produto</th><th scope="col">Mercado A</th><th scope="col">Mercado B</th><th scope="col">Mercado C</th></tr>
+                <tr><th scope="col">Produto — quantidade</th><th scope="col">Mercado A</th><th scope="col">Mercado B</th><th scope="col">Mercado C</th></tr>
               </thead>
               <tbody id="sim-body"></tbody>
+              <tfoot id="sim-foot"></tfoot>
             </table>
 
             <div class="sim-result">
@@ -472,7 +493,9 @@
               <p id="sim-desc"></p>
               <div class="save" id="sim-save"></div>
             </div>
-            <p class="sim-note">Demonstração com valores fictícios, apenas para mostrar como o cálculo funciona. No aplicativo, os preços são os reais, registrados e verificados pela comunidade.</p>
+            <div class="sim-compare" id="sim-compare" aria-label="Comparação das três estratégias"></div>
+            <p class="sim-diff" id="sim-diff"></p>
+            <p class="sim-note">Demonstração com valores fictícios, apenas para mostrar como o cálculo funciona. A variação de preço entre as lojas segue o padrão que o Procon de Colatina encontra nas suas pesquisas: cerca de 26% em vários produtos e acima de 60% em alguns. No aplicativo, os preços são os reais, registrados e verificados pela comunidade.</p>
           </div>
         </div>
       </section>
@@ -655,21 +678,66 @@
     <script>
       (function () {
         var stores = ["Mercado A", "Mercado B", "Mercado C"];
+        var cats = ["Mercearia", "Carnes e proteínas", "Laticínios", "Hortifruti", "Limpeza e higiene"];
+        // qty = quantas unidades de referência a lista pede; prices = preço unitário fictício por loja.
+        // O valor exibido e somado é sempre prices × qty.
+        // Dispersão entre lojas calibrada pelas pesquisas do Procon de Colatina (nov/2026):
+        // a maioria dos itens varia ~25–30% entre o menor e o maior preço, e alguns passam de 60%.
         var items = [
-          { name: "Arroz tipo 1 — 5 kg",        prices: [24.90, 22.90, 26.50] },
-          { name: "Feijão carioca — 1 kg",      prices: [8.49, 9.29, 7.99] },
-          { name: "Café torrado e moído — 500 g", prices: [18.90, 17.50, 19.90] },
-          { name: "Leite integral — 1 L",       prices: [5.29, 4.89, 5.49] },
-          { name: "Óleo de soja — 900 ml",      prices: [7.99, 8.49, 7.49] },
-          { name: "Açúcar cristal — 1 kg",      prices: [4.59, 4.29, 4.79] },
-          { name: "Sabão em pó — 800 g",        prices: [12.90, 11.90, 13.50] },
-          { name: "Frango inteiro — 1 kg",      prices: [9.90, 12.90, 10.90] }
+          // Mercearia
+          { cat: 0, name: "Arroz — 10 kg", qty: 2, prices: [25.09, 21.90, 28.49] },
+          { cat: 0, name: "Feijão carioca — 4 kg", qty: 4, prices: [7.49, 8.49, 9.59] },
+          { cat: 0, name: "Açúcar cristal — 2 kg", qty: 2, prices: [4.99, 4.49, 3.99] },
+          { cat: 0, name: "Café torrado e moído — 1 kg", qty: 2, prices: [15.90, 20.89, 26.19] },
+          { cat: 0, name: "Óleo de soja — 3 unidades", qty: 3, prices: [7.89, 6.99, 8.89] },
+          { cat: 0, name: "Sal — 1 kg", qty: 1, prices: [3.09, 1.89, 2.49] },
+          { cat: 0, name: "Macarrão — 4 pacotes", qty: 4, prices: [3.79, 3.39, 2.99] },
+          { cat: 0, name: "Farinha de trigo — 2 kg", qty: 2, prices: [4.69, 4.19, 5.29] },
+          { cat: 0, name: "Fubá — 1 kg", qty: 1, prices: [3.99, 2.99, 4.99] },
+          { cat: 0, name: "Farinha de mandioca — 1 kg", qty: 1, prices: [5.59, 4.99, 6.29] },
+          { cat: 0, name: "Molho de tomate — 4 sachês", qty: 4, prices: [2.39, 2.09, 1.89] },
+          { cat: 0, name: "Extrato de tomate — 2 unidades", qty: 2, prices: [2.79, 4.59, 3.59] },
+          { cat: 0, name: "Milho-verde — 2 latas", qty: 2, prices: [3.19, 3.59, 3.99] },
+          { cat: 0, name: "Ervilha — 2 latas", qty: 2, prices: [3.69, 4.19, 3.29] },
+          { cat: 0, name: "Biscoito cream cracker — 3 pacotes", qty: 3, prices: [5.09, 3.99, 4.49] },
+          { cat: 0, name: "Biscoito maisena — 3 pacotes", qty: 3, prices: [4.59, 3.49, 5.79] },
+          { cat: 0, name: "Aveia — 1 pacote", qty: 1, prices: [4.99, 5.59, 6.29] },
+          { cat: 0, name: "Leite em pó — 1 kg", qty: 1, prices: [44.69, 39.90, 49.89] },
+          // Carnes e proteínas
+          { cat: 1, name: "Frango — 4 kg", qty: 4, prices: [8.99, 10.39, 11.89] },
+          { cat: 1, name: "Carne bovina — 3 kg", qty: 3, prices: [39.39, 34.90, 44.29] },
+          { cat: 1, name: "Carne moída — 2 kg", qty: 2, prices: [30.49, 26.90, 34.39] },
+          { cat: 1, name: "Ovos — 30 unidades", qty: 1, prices: [16.90, 22.29, 28.09] },
+          { cat: 1, name: "Sardinha em lata — 4 latas", qty: 4, prices: [5.09, 5.69, 4.49] },
+          // Laticínios
+          { cat: 2, name: "Leite integral — 12 litros", qty: 12, prices: [5.39, 4.79, 5.99] },
+          { cat: 2, name: "Margarina — 1 kg", qty: 2, prices: [8.19, 7.29, 6.49] },
+          { cat: 2, name: "Queijo muçarela — 500 g", qty: 0.5, prices: [45.29, 39.90, 51.09] },
+          { cat: 2, name: "Requeijão — 1 unidade", qty: 1, prices: [9.79, 7.49, 12.19] },
+          // Hortifruti
+          { cat: 3, name: "Batata — 3 kg", qty: 3, prices: [4.99, 5.79, 6.69] },
+          { cat: 3, name: "Cebola — 2 kg", qty: 2, prices: [5.29, 3.99, 6.69] },
+          { cat: 3, name: "Alho — 500 g", qty: 0.5, prices: [24.90, 31.59, 28.09] },
+          { cat: 3, name: "Tomate — 2 kg", qty: 2, prices: [9.69, 7.79, 5.99] },
+          { cat: 3, name: "Cenoura — 1 kg", qty: 1, prices: [4.29, 3.79, 4.79] },
+          { cat: 3, name: "Banana — 2 dúzias", qty: 2, prices: [8.49, 9.69, 7.49] },
+          { cat: 3, name: "Maçã — 2 kg", qty: 2, prices: [10.49, 11.79, 13.29] },
+          // Limpeza e higiene
+          { cat: 4, name: "Detergente — 4 unidades", qty: 4, prices: [2.59, 1.99, 3.29] },
+          { cat: 4, name: "Sabão em pó — 2 kg", qty: 2, prices: [13.90, 17.79, 15.79] },
+          { cat: 4, name: "Água sanitária — 2 litros", qty: 2, prices: [4.39, 3.89, 3.49] },
+          { cat: 4, name: "Papel higiênico — 16 rolos", qty: 2, prices: [8.49, 11.09, 13.99] },
+          { cat: 4, name: "Creme dental — 3 unidades", qty: 3, prices: [6.79, 7.59, 5.99] },
+          { cat: 4, name: "Sabonete — 8 unidades", qty: 8, prices: [3.69, 2.29, 2.99] }
         ];
+        items.forEach(function (it) {
+          it.line = it.prices.map(function (p) { return p * it.qty; });
+        });
         var fmt = function (v) {
           return "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         };
         var totals = stores.map(function (_, s) {
-          return items.reduce(function (acc, it) { return acc + it.prices[s]; }, 0);
+          return items.reduce(function (acc, it) { return acc + it.line[s]; }, 0);
         });
         var worstTotal = Math.max.apply(null, totals);
 
@@ -687,8 +755,8 @@
           if (strategy === "maxima") {
             items.forEach(function (it) {
               var b = 0;
-              it.prices.forEach(function (p, i) { if (p < it.prices[b]) b = i; });
-              picks.push(b); total += it.prices[b];
+              it.line.forEach(function (p, i) { if (p < it.line[b]) b = i; });
+              picks.push(b); total += it.line[b];
             });
             var used = picks.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
             return { picks: picks, total: total, used: used,
@@ -698,33 +766,55 @@
           var bestPair = null, bestSum = Infinity;
           for (var a = 0; a < 3; a++) for (var b = a + 1; b < 3; b++) {
             var sum = 0;
-            items.forEach(function (it) { sum += Math.min(it.prices[a], it.prices[b]); });
+            items.forEach(function (it) { sum += Math.min(it.line[a], it.line[b]); });
             if (sum < bestSum) { bestSum = sum; bestPair = [a, b]; }
           }
           items.forEach(function (it) {
             var b = bestPair[0];
-            if (it.prices[bestPair[1]] < it.prices[b]) b = bestPair[1];
-            picks.push(b); total += it.prices[b];
+            if (it.line[bestPair[1]] < it.line[b]) b = bestPair[1];
+            picks.push(b); total += it.line[b];
           });
           return { picks: picks, total: total, used: bestPair,
             desc: "A compra se divide entre " + stores[bestPair[0]] + " e " + stores[bestPair[1]] + ", pegando o melhor preço de cada item dentro das duas. Quase toda a economia, com uma parada a menos." };
         }
 
         var body = document.getElementById("sim-body");
+        var foot = document.getElementById("sim-foot");
         var totalEl = document.getElementById("sim-total");
         var descEl = document.getElementById("sim-desc");
         var saveEl = document.getElementById("sim-save");
+        var compareEl = document.getElementById("sim-compare");
+        var diffEl = document.getElementById("sim-diff");
         var buttons = document.querySelectorAll(".strat-btn");
+        var pct = function (v) {
+          return (v / worstTotal * 100).toFixed(1).replace(".", ",") + "%";
+        };
+        var stratMeta = [
+          { key: "conveniencia", label: "Conveniência" },
+          { key: "media", label: "Economia média" },
+          { key: "maxima", label: "Economia máxima" }
+        ];
 
         function render(strategy) {
           var r = solve(strategy);
           body.innerHTML = "";
+          var lastCat = -1;
           items.forEach(function (it, idx) {
+            if (it.cat !== lastCat) {
+              lastCat = it.cat;
+              var ctr = document.createElement("tr");
+              ctr.className = "cat-row";
+              var ctd = document.createElement("td");
+              ctd.colSpan = 4;
+              ctd.textContent = cats[it.cat];
+              ctr.appendChild(ctd);
+              body.appendChild(ctr);
+            }
             var tr = document.createElement("tr");
             var tdName = document.createElement("td");
             tdName.textContent = it.name;
             tr.appendChild(tdName);
-            it.prices.forEach(function (p, s) {
+            it.line.forEach(function (p, s) {
               var td = document.createElement("td");
               td.textContent = fmt(p);
               if (r.picks[idx] === s) td.className = "win";
@@ -732,12 +822,52 @@
             });
             body.appendChild(tr);
           });
+          foot.innerHTML = "";
+          var ftr = document.createElement("tr");
+          var ftd = document.createElement("td");
+          ftd.textContent = "Total comprando tudo nesta loja";
+          ftr.appendChild(ftd);
+          totals.forEach(function (t) {
+            var td = document.createElement("td");
+            td.textContent = fmt(t);
+            ftr.appendChild(td);
+          });
+          foot.appendChild(ftr);
+
           totalEl.textContent = fmt(r.total);
           descEl.textContent = r.desc;
           var save = worstTotal - r.total;
           saveEl.textContent = save > 0.004
-            ? "Economia de " + fmt(save) + " em relação à loja única mais cara (" + fmt(worstTotal) + ")"
+            ? "Economia de " + fmt(save) + " (" + pct(save) + ") em relação à loja única mais cara (" + fmt(worstTotal) + ")"
             : "";
+
+          var all = {};
+          stratMeta.forEach(function (m) { all[m.key] = solve(m.key); });
+          compareEl.innerHTML = "";
+          stratMeta.forEach(function (m) {
+            var rr = all[m.key];
+            var sv = worstTotal - rr.total;
+            var row = document.createElement("div");
+            row.className = "cmp" + (m.key === strategy ? " active" : "");
+            var nm = document.createElement("b");
+            nm.textContent = m.label;
+            var tt = document.createElement("span");
+            tt.className = "ctotal";
+            tt.textContent = fmt(rr.total);
+            var se = document.createElement("span");
+            se.className = "csave";
+            se.textContent = "economia de " + fmt(sv) + " (" + pct(sv) + ")";
+            row.appendChild(nm);
+            row.appendChild(tt);
+            row.appendChild(se);
+            compareEl.appendChild(row);
+          });
+          diffEl.textContent =
+            "Diferença entre as estratégias: a Economia máxima sai " + fmt(all.conveniencia.total - all.maxima.total) +
+            " mais barata que a Conveniência e " + fmt(all.media.total - all.maxima.total) +
+            " mais barata que a Economia média. A Economia média economiza " + fmt(all.conveniencia.total - all.media.total) +
+            " em relação à Conveniência. Todas as economias são em relação à loja única mais cara (" + fmt(worstTotal) + ").";
+
           buttons.forEach(function (btn) {
             btn.setAttribute("aria-pressed", btn.getAttribute("data-strategy") === strategy ? "true" : "false");
           });
